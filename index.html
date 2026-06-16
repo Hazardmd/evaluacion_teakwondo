@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación · Club TKD Valledupar</title>
+<style>
+  :root{
+    --navy:#0B1F3A;        /* Azul Chung - calma */
+    --navy-2:#13294B;
+    --crimson:#C8102E;     /* Rojo Hong - pasión */
+    --crimson-d:#9c0c23;
+    --gold:#E8B500;        /* Franja / progresión */
+    --green:#2E8B57;
+    --paper:#F4F2EC;
+    --ink:#0B1F3A;
+    --muted:#6B7689;
+    --line:#dcd9cf;
+    --ok:#2E8B57;
+    --bad:#C8102E;
+    --shadow:0 10px 30px rgba(11,31,58,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #16315b 0%, transparent 60%),
+      var(--navy);
+    color:var(--ink);
+    min-height:100%;
+    display:flex;justify-content:center;
+    padding:20px 14px 60px;
+  }
+  .app{width:100%;max-width:760px}
+
+  /* ---------- Header / banner ---------- */
+  .banner{
+    background:linear-gradient(135deg,var(--navy-2),var(--navy));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:20px 20px 0 0;
+    padding:26px 26px 22px;
+    color:#fff;position:relative;overflow:hidden;
+  }
+  .belt-stripe{
+    position:absolute;inset:auto 0 0 0;height:7px;
+    background:linear-gradient(90deg,#fff 0 25%,var(--gold) 25% 50%,var(--green) 50% 75%,var(--crimson) 75% 100%);
+  }
+  .eyebrow{
+    font-size:11px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--gold);font-weight:700;margin-bottom:8px;
+  }
+  .banner h1{font-size:25px;line-height:1.15;font-weight:800;letter-spacing:-.5px}
+  .banner h1 .kr{color:var(--crimson);}
+  .banner p{margin-top:8px;color:#b9c6dc;font-size:13.5px;max-width:46ch}
+
+  /* ---------- Card body ---------- */
+  .card{
+    background:var(--paper);
+    border-radius:0 0 20px 20px;
+    box-shadow:var(--shadow);
+    padding:24px 22px 26px;
+  }
+
+  /* ---------- Mode picker (home) ---------- */
+  .lead{font-size:14px;color:var(--muted);margin:2px 0 18px}
+  .modes{display:grid;gap:12px}
+  .mode{
+    text-align:left;cursor:pointer;border:1px solid var(--line);
+    background:#fff;border-radius:14px;padding:16px 16px;
+    display:flex;gap:14px;align-items:center;
+    transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;
+  }
+  .mode:hover{transform:translateY(-2px);border-color:var(--navy);box-shadow:0 6px 18px rgba(11,31,58,.1)}
+  .mode:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .mode .ico{
+    width:46px;height:46px;border-radius:12px;flex:none;
+    display:grid;place-items:center;font-size:22px;color:#fff;font-weight:800;
+  }
+  .mode.simple .ico{background:var(--crimson)}
+  .mode.completar .ico{background:var(--navy)}
+  .mode.relacionar .ico{background:var(--green)}
+  .mode .txt b{display:block;font-size:16px;color:var(--ink)}
+  .mode .txt span{font-size:12.5px;color:var(--muted)}
+  .mode .count{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+
+  .all-btn{
+    margin-top:14px;width:100%;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--crimson),var(--crimson-d));
+    color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em;
+    padding:15px;border-radius:14px;transition:filter .12s;
+  }
+  .all-btn:hover{filter:brightness(1.08)}
+  .all-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* ---------- Quiz screen ---------- */
+  .quizbar{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .back{
+    background:none;border:none;color:var(--muted);cursor:pointer;
+    font-size:13px;font-weight:600;padding:4px 0;
+  }
+  .back:hover{color:var(--crimson)}
+  .pill{
+    margin-left:auto;font-size:11.5px;font-weight:700;color:var(--navy);
+    background:#e7e3d8;padding:5px 11px;border-radius:999px;letter-spacing:.05em;
+  }
+  .progress{height:8px;background:#e2ded2;border-radius:99px;overflow:hidden;margin:10px 0 22px}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--crimson));transition:width .35s ease}
+
+  .qtype{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:8px}
+  .qtext{font-size:19px;line-height:1.35;font-weight:700;color:#fff;margin-bottom:18px}
+  .qtext .blank{color:var(--crimson);border-bottom:2px dashed var(--crimson);padding:0 4px}
+
+  /* options */
+  .opts{display:grid;gap:10px}
+  .opt{
+    text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;
+    padding:13px 15px;font-size:15px;color:var(--ink);cursor:pointer;
+    display:flex;align-items:center;gap:12px;transition:border-color .12s,background .12s;
+  }
+  .opt:hover{border-color:var(--navy)}
+  .opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .opt .key{
+    width:26px;height:26px;border-radius:7px;flex:none;display:grid;place-items:center;
+    background:#eee9dc;color:var(--navy);font-weight:800;font-size:13px;
+  }
+  .opt.correct{border-color:var(--ok);background:#eaf6ef}
+  .opt.correct .key{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:#fbecee}
+  .opt.wrong .key{background:var(--bad);color:#fff}
+  .opt:disabled{cursor:default}
+
+  /* fill-in */
+  .fillwrap{display:flex;gap:10px;flex-wrap:wrap}
+  .fillwrap input{
+    flex:1;min-width:200px;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);
+    border-radius:12px;background:#fff;color:var(--ink);font-family:inherit;
+  }
+  .fillwrap input:focus{outline:none;border-color:var(--navy)}
+  .fillwrap input.correct{border-color:var(--ok);background:#eaf6ef}
+  .fillwrap input.wrong{border-color:var(--bad);background:#fbecee}
+  .hintchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .hintchips span{font-size:11px;color:var(--muted);background:#eee9dc;padding:4px 9px;border-radius:99px}
+
+  /* matching */
+  .match{display:grid;grid-template-columns:1fr;gap:18px}
+  .match-col h4{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .term{
+    background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:12px;
+    font-weight:700;font-size:14.5px;color:var(--navy);display:flex;align-items:center;min-height:48px;
+  }
+  .term .num{font-size:11px;color:var(--crimson);font-weight:800;margin-right:8px}
+  .match-grid select{
+    width:100%;font-size:14px;padding:12px 10px;border:1.5px solid var(--line);
+    border-radius:11px;background:#fff;color:var(--ink);font-family:inherit;min-height:48px;cursor:pointer;
+  }
+  .match-grid select:focus{outline:none;border-color:var(--navy)}
+  select.correct{border-color:var(--ok);background:#eaf6ef}
+  select.wrong{border-color:var(--bad);background:#fbecee}
+
+  /* feedback + actions */
+  .feedback{margin-top:16px;border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.45;display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:#eaf6ef;border:1px solid #bfe3cd;color:#1e5f3c}
+  .feedback.bad{background:#fbecee;border:1px solid #f0c4ca;color:#8a1020}
+  .feedback b{display:block;margin-bottom:2px}
+
+  .actions{display:flex;gap:10px;margin-top:20px}
+  .btn{
+    flex:1;border:none;cursor:pointer;font-weight:800;font-size:15px;padding:14px;border-radius:12px;
+    transition:filter .12s,opacity .12s;font-family:inherit;
+  }
+  .btn-primary{background:var(--navy);color:#fff}
+  .btn-primary:hover{filter:brightness(1.15)}
+  .btn-check{background:linear-gradient(135deg,var(--crimson),var(--crimson-d));color:#fff}
+  .btn-check:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* ---------- Results ---------- */
+  .result{text-align:center;padding:8px 4px}
+  .belt-result{
+    width:118px;height:118px;border-radius:50%;margin:6px auto 18px;display:grid;place-items:center;
+    color:#fff;font-size:40px;font-weight:800;box-shadow:0 12px 30px rgba(11,31,58,.25);
+  }
+  .scoreline{font-size:15px;color:var(--muted)}
+  .scorebig{font-size:46px;font-weight:800;color:var(--ink);line-height:1.1;margin:4px 0}
+  .rank{font-size:18px;font-weight:800;margin-top:6px}
+  .result-msg{font-size:14px;color:var(--muted);margin:10px auto 22px;max-width:42ch;line-height:1.5}
+  .kihap{font-style:italic;color:var(--crimson);font-weight:800}
+
+  .review{text-align:left;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+  .review h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .ritem{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;align-items:flex-start}
+  .ritem .mk{flex:none;font-weight:800}
+  .ritem .mk.ok{color:var(--ok)}
+  .ritem .mk.no{color:var(--bad)}
+  .ritem .q{color:var(--ink)}
+  .ritem .a{display:block;color:var(--muted);margin-top:2px}
+  .ritem .a b{color:var(--ok)}
+
+  .footer-note{text-align:center;color:#7e8aa0;font-size:11.5px;margin-top:18px}
+
+  @media (max-width:480px){
+    .banner h1{font-size:21px}
+    .qtext{font-size:17px}
+    .match-grid{grid-template-columns:1fr}
+    .actions{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="home">
+    <div class="banner">
+      <div class="eyebrow">Examen de Ascenso</div>
+      <h1>Club TKD Valledupar · <span class="kr">평가</span></h1>
+      <p>Pon a prueba tus fundamentos antes del examen. Identidad, disciplina y pasión. ¡Vamos con todo!</p>
+      <div class="belt-stripe"></div>
+    </div>
+    <div class="card">
+      <p class="lead">Elige un tipo de evaluación para empezar:</p>
+      <div class="modes">
+        <button class="mode simple" data-mode="simple">
+          <span class="ico">A</span>
+          <span class="txt"><b>Selección simple</b><span>Elige la respuesta correcta entre varias opciones</span></span>
+          <span class="count" id="c-simple"></span>
+        </button>
+        <button class="mode completar" data-mode="completar">
+          <span class="ico">✎</span>
+          <span class="txt"><b>Completar</b><span>Escribe la palabra o término que falta</span></span>
+          <span class="count" id="c-completar"></span>
+        </button>
+        <button class="mode relacionar" data-mode="relacionar">
+          <span class="ico">⇄</span>
+          <span class="txt"><b>Relacionar</b><span>Une cada concepto con su significado</span></span>
+          <span class="count" id="c-relacionar"></span>
+        </button>
+      </div>
+      <button class="all-btn" data-mode="all">Evaluación completa &nbsp;·&nbsp; los 3 tipos juntos</button>
+      <p class="footer-note">Plan de estudio institucional · Rojo · Azul · Blanco</p>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz" style="display:none">
+    <div class="banner">
+      <div class="quizbar">
+        <button class="back" id="backBtn">‹ Salir</button>
+        <span class="pill" id="modeLabel"></span>
+      </div>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="qtype" id="qType"></div>
+      <div class="qtext" id="qText"></div>
+    </div>
+    <div class="card">
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions">
+        <button class="btn btn-check" id="checkBtn">Comprobar</button>
+        <button class="btn btn-primary" id="nextBtn" disabled>Siguiente ›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" style="display:none">
+    <div class="banner">
+      <div class="eyebrow">Resultado</div>
+      <h1>Examen finalizado</h1>
+      <div class="belt-stripe"></div>
+    </div>
+    <div class="card">
+      <div class="result">
+        <div class="belt-result" id="beltCircle">대</div>
+        <div class="scoreline">Respuestas correctas</div>
+        <div class="scorebig"><span id="scoreNum">0</span><span style="font-size:24px;color:var(--muted)">/<span id="scoreTot">0</span></span></div>
+        <div class="rank" id="rankText"></div>
+        <div class="result-msg" id="resultMsg"></div>
+      </div>
+      <div class="review" id="review"></div>
+      <div class="actions" style="margin-top:22px">
+        <button class="btn btn-primary" id="homeBtn">Menú principal</button>
+        <button class="btn btn-check" id="retryBtn">Reintentar</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   BANCO DE PREGUNTAS — derivado del Plan de Estudio TKD Valledupar
+   ============================================================ */
+const BANK = {
+  simple: [
+    { q:"¿Quién es reconocido históricamente como el padre del Taekwondo moderno?",
+      opts:["General Choi Hong Hi","Sabonim Kwanjang","General Yeol Dasot","Maestro Chung Hong"],
+      a:0, why:"El General Choi Hong Hi unificó los estilos antiguos y sistematizó las bases del Taekwondo." },
+    { q:"¿Cómo se le llama al profesor directo de la clase?",
+      opts:["Kwanjangnim","Dojang","Sabonim","Kihap"],
+      a:2, why:"Sabonim es el instructor/maestro directo. El Kwanjangnim es el director de la organización." },
+    { q:"¿Cómo se denomina al director de la organización o máxima jerarquía?",
+      opts:["Sabonim","Kwanjangnim","Dobok","Poomsae"],
+      a:1, why:"Kwanjangnim designa al director o máxima jerarquía de la organización." },
+    { q:"¿Qué significa la palabra «Dojang»?",
+      opts:["El uniforme blanco del atleta","El grito de fuerza","El lugar donde se busca el camino","La forma del cinturón amarillo"],
+      a:2, why:"Do = camino/doctrina y Jang = lugar. Es un recinto de respeto y crecimiento espiritual." },
+    { q:"El color Azul (CHUNG) en el combate representa…",
+      opts:["El fuego y la pasión","La calma, el agua y el autocontrol","La pureza y la uniformidad","El trueno y el poder"],
+      a:1, why:"Azul (Chung) simboliza calma, estabilidad, el agua y el autocontrol absoluto." },
+    { q:"El color Rojo (HONG) en el combate representa…",
+      opts:["El fuego, la energía vital y la pasión","La calma y la estabilidad","El espíritu limpio","La semilla del conocimiento"],
+      a:0, why:"Rojo (Hong) representa el fuego, la energía vital, el dinamismo y la pasión." },
+    { q:"En coreano, el número «Dasot» corresponde a…",
+      opts:["Tres","Cinco","Siete","Diez"],
+      a:1, why:"Dasot = Cinco (Hana 1, Dul 2, Set 3, Net 4, Dasot 5)." },
+    { q:"¿Cuál es la forma (Poomsae) del cinturón Franja Amarilla?",
+      opts:["Taeguk Sa Jang","Taeguk Sam Jang","Taeguk Ee Jang","Taeguk Il Jang"],
+      a:3, why:"La Franja Amarilla ejecuta Taeguk Il Jang, que representa el Cielo y la Luz (18 movimientos)." },
+    { q:"¿Qué representa la forma Taeguk Sa Jang del cinturón Verde?",
+      opts:["El Cielo y la Luz","El Fuego y la Pasión","El Trueno y el Poder","La Alegría y la Firmeza"],
+      a:2, why:"Taeguk Sa Jang representa el Trueno y el Poder (20 movimientos)." },
+    { q:"El color Blanco (Base) del Dobok representa…",
+      opts:["La pureza y el espíritu limpio","La energía y el dinamismo","La tierra fértil","La toma de decisiones rápidas"],
+      a:0, why:"El Blanco representa la pureza, el espíritu limpio y la uniformidad (Dobok) de la institución." },
+  ],
+
+  completar: [
+    { q:"El grito enérgico con que se cierran las formas se llama ___.",
+      a:["kihap"], why:"¡KIHAP! es el grito de fuerza que cierra cada Poomsae." },
+    { q:"En «Dojang», la sílaba «Do» significa ___.",
+      a:["camino","doctrina","filosofia","filosofía"], why:"Do = camino, doctrina o filosofía; Jang = lugar." },
+    { q:"La posición larga del Taekwondo se llama Ap ___.",
+      a:["kubi"], why:"La posición larga es Ap kubi." },
+    { q:"El número 10 en coreano se dice ___.",
+      a:["yeol"], why:"Yeol = Diez." },
+    { q:"La defensa baja se denomina Are ___.",
+      a:["makki"], why:"La defensa baja es Are makki." },
+    { q:"El golpe de puño medio se llama Momtong ___.",
+      a:["jireugi"], why:"Momtong jireugi = golpe de puño medio." },
+    { q:"El número 1 en coreano se dice ___.",
+      a:["hana"], why:"Hana = Uno." },
+  ],
+
+  relacionar: [
+    { title:"Relaciona cada número coreano con su significado",
+      pairs:[ ["Hana","Uno"],["Dul","Dos"],["Set","Tres"],["Net","Cuatro"],["Yeol","Diez"] ],
+      why:"Hana 1, Dul 2, Set 3, Net 4… Yeol 10." },
+    { title:"Relaciona cada cinturón con su forma (Poomsae)",
+      pairs:[ ["Franja Amarilla","Taeguk Il Jang"],["Amarillo","Taeguk Ee Jang"],["Franja Verde","Taeguk Sam Jang"],["Verde","Taeguk Sa Jang"] ],
+      why:"Cada grado avanza una forma: Il, Ee, Sam, Sa Jang." },
+    { title:"Relaciona cada término con su significado",
+      pairs:[ ["Sabonim","Maestro de la clase"],["Kwanjangnim","Director de la organización"],["Dojang","Lugar donde se busca el camino"],["Dobok","Uniforme"] ],
+      why:"Términos clave de jerarquía y espacio del Dojang." },
+  ]
+};
+
+/* ============================================================
+   ESTADO Y NAVEGACIÓN
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const screens = { home:$("#home"), quiz:$("#quiz"), results:$("#results") };
+function show(name){ for(const k in screens) screens[k].style.display = (k===name)?"block":"none"; window.scrollTo({top:0,behavior:"smooth"}); }
+
+const MODE_LABEL = { simple:"Selección simple", completar:"Completar", relacionar:"Relacionar", all:"Evaluación completa" };
+
+// mostrar conteos en el home
+$("#c-simple").textContent     = BANK.simple.length + " preguntas";
+$("#c-completar").textContent  = BANK.completar.length + " preguntas";
+$("#c-relacionar").textContent = BANK.relacionar.length + " bloques";
+
+let session = null; // {items:[], idx, score, mode, answered, log:[]}
+
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function norm(s){ return (s||"").toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[¡!.,;:]/g,""); }
+
+function buildItems(mode){
+  let items=[];
+  const add = (type,arr)=> arr.forEach(x=>items.push({type,data:x}));
+  if(mode==="simple"||mode==="all") add("simple", BANK.simple);
+  if(mode==="completar"||mode==="all") add("completar", BANK.completar);
+  if(mode==="relacionar"||mode==="all") add("relacionar", BANK.relacionar);
+  return mode==="all" ? items : items; // se mantiene orden temático
+}
+
+function startQuiz(mode){
+  session = { mode, items:buildItems(mode), idx:0, score:0, answered:false, log:[] };
+  $("#modeLabel").textContent = MODE_LABEL[mode];
+  show("quiz");
+  renderQuestion();
+}
+
+/* ============================================================
+   RENDER DE PREGUNTAS
+   ============================================================ */
+function renderQuestion(){
+  const it = session.items[session.idx];
+  session.answered = false;
+  session.currentSel = null;
+
+  // progreso
+  $("#bar").style.width = ((session.idx)/session.items.length*100)+"%";
+  $("#feedback").className = "feedback";
+  $("#feedback").innerHTML = "";
+  $("#checkBtn").disabled = false;
+  $("#checkBtn").style.display = "block";
+  $("#nextBtn").disabled = true;
+  $("#nextBtn").textContent = (session.idx===session.items.length-1) ? "Ver resultado ›" : "Siguiente ›";
+
+  const typeName = {simple:"Selección simple",completar:"Completar",relacionar:"Relacionar"}[it.type];
+  $("#qType").textContent = typeName + " · " + (session.idx+1) + " de " + session.items.length;
+
+  const area = $("#answerArea");
+  area.innerHTML = "";
+
+  if(it.type==="simple")      renderSimple(it.data, area);
+  if(it.type==="completar")   renderCompletar(it.data, area);
+  if(it.type==="relacionar")  renderRelacionar(it.data, area);
+}
+
+/* ---- Selección simple ---- */
+function renderSimple(d, area){
+  $("#qText").textContent = d.q;
+  const order = shuffle(d.opts.map((t,i)=>({t,i})));
+  const wrap = document.createElement("div"); wrap.className="opts";
+  const keys=["A","B","C","D","E"];
+  order.forEach((o,pos)=>{
+    const b=document.createElement("button");
+    b.className="opt";
+    b.innerHTML = `<span class="key">${keys[pos]}</span><span>${o.t}</span>`;
+    b.onclick = ()=>{
+      if(session.answered) return;
+      wrap.querySelectorAll(".opt").forEach(x=>x.style.borderColor="");
+      wrap.querySelectorAll(".opt").forEach(x=>x.dataset.sel="");
+      b.dataset.sel="1"; b.style.borderColor="var(--navy)";
+      session.currentSel = o.i;
+    };
+    b.dataset.correct = (o.i===d.a)?"1":"0";
+    wrap.appendChild(b);
+  });
+  area.appendChild(wrap);
+}
+
+/* ---- Completar ---- */
+function renderCompletar(d, area){
+  $("#qText").innerHTML = d.q.replace("___",'<span class="blank">___</span>');
+  const wrap=document.createElement("div"); wrap.className="fillwrap";
+  const inp=document.createElement("input");
+  inp.type="text"; inp.placeholder="Escribe tu respuesta…"; inp.autocomplete="off"; inp.id="fillInput";
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter" && !session.answered) checkAnswer(); });
+  wrap.appendChild(inp);
+  area.appendChild(wrap);
+  setTimeout(()=>inp.focus(),120);
+}
+
+/* ---- Relacionar ---- */
+function renderRelacionar(d, area){
+  $("#qText").textContent = d.title;
+  const right = shuffle(d.pairs.map(p=>p[1]));
+  const block=document.createElement("div"); block.className="match";
+  const grid=document.createElement("div"); grid.className="match-grid";
+  d.pairs.forEach((p,i)=>{
+    const term=document.createElement("div"); term.className="term";
+    term.innerHTML=`<span class="num">${i+1}</span> ${p[0]}`;
+    const sel=document.createElement("select");
+    sel.dataset.answer=p[1];
+    sel.innerHTML = `<option value="">— elige —</option>` + right.map(r=>`<option value="${r}">${r}</option>`).join("");
+    grid.appendChild(term); grid.appendChild(sel);
+  });
+  block.appendChild(grid);
+  area.appendChild(block);
+}
+
+/* ============================================================
+   COMPROBAR RESPUESTA
+   ============================================================ */
+function checkAnswer(){
+  if(session.answered) return;
+  const it = session.items[session.idx];
+  let correct=false, summary="";
+
+  if(it.type==="simple"){
+    if(session.currentSel===null){ flashHint("Selecciona una opción para comprobar."); return; }
+    const opts=$("#answerArea").querySelectorAll(".opt");
+    opts.forEach(b=>{
+      b.disabled=true;
+      if(b.dataset.correct==="1") b.classList.add("correct");
+      if(b.dataset.sel==="1" && b.dataset.correct==="0") b.classList.add("wrong");
+    });
+    correct = (session.currentSel===it.data.a);
+    summary = it.data.opts[it.data.a];
+  }
+
+  if(it.type==="completar"){
+    const inp=$("#fillInput");
+    const val=norm(inp.value);
+    if(!val){ flashHint("Escribe una respuesta para comprobar."); return; }
+    correct = it.data.a.some(ans=>norm(ans)===val);
+    inp.disabled=true;
+    inp.classList.add(correct?"correct":"wrong");
+    summary = it.data.a[0].charAt(0).toUpperCase()+it.data.a[0].slice(1);
+  }
+
+  if(it.type==="relacionar"){
+    const sels=$("#answerArea").querySelectorAll("select");
+    let allFilled=true, hits=0;
+    sels.forEach(s=>{ if(!s.value) allFilled=false; });
+    if(!allFilled){ flashHint("Completa todas las relaciones para comprobar."); return; }
+    sels.forEach(s=>{
+      s.disabled=true;
+      const ok = s.value===s.dataset.answer;
+      s.classList.add(ok?"correct":"wrong");
+      if(ok) hits++;
+    });
+    correct = (hits===sels.length);
+    summary = `${hits} de ${sels.length} relaciones correctas`;
+  }
+
+  // marcar estado
+  session.answered=true;
+  if(correct) session.score++;
+  session.log.push({ q: it.type==="relacionar"?it.data.title:it.data.q, correct, summary, why:it.data.why });
+
+  // feedback
+  const fb=$("#feedback");
+  fb.className = "feedback show " + (correct?"good":"bad");
+  fb.innerHTML = correct
+    ? `<b>¡Correcto! 잘했어요 (bien hecho)</b>${it.data.why||""}`
+    : `<b>Respuesta correcta: ${summary}</b>${it.data.why||""}`;
+
+  $("#checkBtn").disabled=true;
+  $("#checkBtn").style.display="none";
+  $("#nextBtn").disabled=false;
+  $("#bar").style.width = ((session.idx+1)/session.items.length*100)+"%";
+}
+
+function flashHint(msg){
+  const fb=$("#feedback");
+  fb.className="feedback show bad";
+  fb.innerHTML=`<b>${msg}</b>`;
+  setTimeout(()=>{ if(!session.answered){ fb.className="feedback"; fb.innerHTML=""; } },1800);
+}
+
+function nextQuestion(){
+  if(session.idx < session.items.length-1){ session.idx++; renderQuestion(); }
+  else showResults();
+}
+
+/* ============================================================
+   RESULTADOS
+   ============================================================ */
+const RANKS = [
+  { min:0.0,  belt:"Blanco",  color:"#9aa3b2", kr:"백", msg:"Todo camino comienza con un primer paso. Repasa el plan y vuelve a intentarlo: la disciplina se cultiva día a día." },
+  { min:0.5,  belt:"Amarillo",color:"#E8B500", kr:"황", msg:"La semilla se arraiga. Vas por buen camino; refuerza el vocabulario coreano y las formas." },
+  { min:0.7,  belt:"Verde",   color:"#2E8B57", kr:"녹", msg:"Tu técnica florece. Dominas la mayoría de los fundamentos. Pule los detalles que fallaron." },
+  { min:0.9,  belt:"Rojo",    color:"#C8102E", kr:"홍", msg:"Energía y precisión. Estás casi listo para el ascenso. ¡Excelente preparación!" },
+  { min:1.0,  belt:"Cinturón perfecto", color:"#0B1F3A", kr:"품", msg:"¡Examen impecable! Identidad, disciplina y pasión en su máxima expresión." },
+];
+function getRank(p){ let r=RANKS[0]; for(const x of RANKS) if(p>=x.min) r=x; return r; }
+
+function showResults(){
+  const total=session.items.length, score=session.score, p=score/total;
+  const r=getRank(p);
+  $("#scoreNum").textContent=score;
+  $("#scoreTot").textContent=total;
+  $("#rankText").textContent="Nivel alcanzado: "+r.belt;
+  $("#rankText").style.color=r.color;
+  const circle=$("#beltCircle");
+  circle.style.background=`linear-gradient(135deg,${r.color},${shade(r.color)})`;
+  circle.textContent=r.kr;
+  $("#resultMsg").innerHTML = r.msg + ' <span class="kihap">¡KIHAP!</span>';
+
+  // revisión
+  const rev=$("#review");
+  rev.innerHTML="<h3>Revisión de respuestas</h3>";
+  session.log.forEach((l,i)=>{
+    const item=document.createElement("div"); item.className="ritem";
+    item.innerHTML = `<span class="mk ${l.correct?'ok':'no'}">${l.correct?'✓':'✗'}</span>
+      <span class="q">${i+1}. ${l.q}
+      <span class="a"><b>${l.summary}</b></span></span>`;
+    rev.appendChild(item);
+  });
+  show("results");
+}
+function shade(hex){ // oscurece un color hex
+  const n=parseInt(hex.slice(1),16); let r=(n>>16)-30,g=((n>>8)&255)-30,b=(n&255)-30;
+  r=Math.max(0,r);g=Math.max(0,g);b=Math.max(0,b);
+  return "#"+(r<<16|g<<8|b).toString(16).padStart(6,"0");
+}
+
+/* ============================================================
+   EVENTOS
+   ============================================================ */
+document.querySelectorAll("[data-mode]").forEach(el=>{
+  el.addEventListener("click",()=>startQuiz(el.dataset.mode));
+});
+$("#checkBtn").addEventListener("click",checkAnswer);
+$("#nextBtn").addEventListener("click",nextQuestion);
+$("#backBtn").addEventListener("click",()=>{ if(confirm("¿Salir de la evaluación? Se perderá tu progreso.")) show("home"); });
+$("#homeBtn").addEventListener("click",()=>show("home"));
+$("#retryBtn").addEventListener("click",()=>startQuiz(session.mode));
+</script>
+</body>
+</html>
